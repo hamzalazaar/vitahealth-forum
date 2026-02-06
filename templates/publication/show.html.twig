@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ publication.titre }}{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            {# Bouton Retour #}
+            <a href="{{ path('app_publication_index') }}" class="btn btn-outline-secondary mb-4">
+                <i class="fas fa-arrow-left"></i> Retour au forum
+            </a>
+
+            <article class="card shadow-sm border-0">
+                {% if publication.image %}
+                    <img src="{{ asset('uploads/' ~ publication.image) }}" class="card-img-top" alt="Image de garde">
+                {% endif %}
+
+                <div class="card-body p-4">
+                    <h1 class="card-title fw-bold text-primary">{{ publication.Titre }}</h1>
+                    <div class="text-muted mb-3">
+                        <small>📅 Publié le {{ publication.dateCreation|date('d/m/Y à H:i') }}</small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <p class="card-text lead" style="white-space: pre-line;">
+                        {{ publication.Contenu }}
+                    </p>
+
+                    <div class="mt-4 d-flex align-items-center">
+                        <a href="{{ path('publication_like', {'id': publication.id}) }}" class="btn btn-primary me-2">
+                            👍 {{ publication.likesCount }} Likes
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            {# SECTION COMMENTAIRES #}
+            <div class="mt-5">
+                <h3 class="mb-4">💬 Commentaires ({{ publication.commentaires|length }})</h3>
+                
+                {% for commentaire in publication.commentaires %}
+                    <div class="bg-light p-3 rounded mb-2 shadow-sm">
+                        <p class="mb-0">{{ commentaire.contenu }}</p>
+                    </div>
+                {% else %}
+                    <p class="text-muted italic">Pas encore de commentaires. Soyez le premier !</p>
+                {% endfor %}
+
+                <div class="mt-4">
+                    {# Ici, vérifie que le nom de ta route pour ajouter un commentaire est correct #}
+                    <a href="{{ path('app_publication_index') }}" class="btn btn-success">
+                        <i class="fas fa-comment"></i> Ajouter un commentaire
+                    </a>
+                </div>
+            </div>
+
+            <hr class="my-5">
+
+            {# SECTION PARTAGE (Maintenant BIEN à l'intérieur du bloc body) #}
+            <div class="text-center pb-5">
+                <h4 class="mb-3">📤 Partager cet article</h4>
+                <a href="https://wa.me/?text={{ app.request.uri }}" target="_blank" class="btn btn-outline-success mx-1">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+                <a href="https://twitter.com/intent/tweet?url={{ app.request.uri }}" target="_blank" class="btn btn-outline-info mx-1">
+                    <i class="fab fa-twitter"></i> Twitter
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

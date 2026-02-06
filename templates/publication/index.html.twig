@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Forum Santé{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    {# Header du Forum #}
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="text-primary fw-bold">🩺 Forum Santé & Bien-être</h1>
+            <p class="text-muted">Partagez vos conseils et posez vos questions</p>
+        </div>
+        <a href="{{ path('app_publication_new') }}" class="btn btn-success btn-lg shadow-sm">
+            <i class="fas fa-plus-circle"></i> Nouvelle publication
+        </a>
+    </div>
+
+    <div class="row">
+        {% for publication in publications %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm border-0 hover-shadow transition">
+                    
+                    {# Gestion de l'image #}
+                    {% if publication.image %}
+                        <img src="{{ asset('uploads/' ~ publication.image) }}" class="card-img-top" alt="Image" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-light text-center py-5 border-bottom">
+                            <i class="fas fa-file-alt fa-3x text-secondary"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold text-dark">{{ publication.Titre }}</h5>
+                        <p class="card-text text-muted">
+                            {{ publication.Contenu|slice(0, 120) }}...
+                        </p>
+                    </div>
+
+                    <div class="card-footer bg-white border-top-0 pb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <small class="text-muted">
+                                <i class="far fa-calendar-alt"></i> {{ publication.dateCreation|date('d/m/Y') }}
+                            </small>
+                            
+                            <div class="btn-group">
+                                {# BOUTON LIKE : On vérifie si c'est un nombre ou une collection #}
+                                <a href="{{ path('publication_like', {'id': publication.id}) }}" class="btn btn-outline-primary btn-sm rounded-start-pill">
+                                    {# Si l'erreur persiste, essaie publication.Likes (avec L majuscule) #}
+                                    👍 {{ publication.likes is iterable ? publication.likes|length : publication.likes }}
+                                </a>
+
+                                {# BOUTON COMMENTAIRE #}
+                                <a href="{{ path('app_publication_show', {'id': publication.id}) }}" class="btn btn-outline-secondary btn-sm rounded-end-pill">
+                                    💬 {{ publication.commentaires|length }}
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <a href="{{ path('app_publication_show', {'id': publication.id}) }}" class="btn btn-light btn-sm text-primary fw-bold">
+                                Lire l'article complet <i class="fas fa-chevron-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <div class="alert alert-light border shadow-sm">
+                    <i class="fas fa-ghost fa-3x mb-3 text-muted"></i>
+                    <p class="lead text-muted">Aucune publication pour le moment. Soyez le premier à poster !</p>
+                    <a href="{{ path('app_publication_new') }}" class="btn btn-primary">Créer un post</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        transition: all 0.3s ease;
+    }
+    .transition { transition: all 0.3s ease; }
+</style>
+{% endblock %}
